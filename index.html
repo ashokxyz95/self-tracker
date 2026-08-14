@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json">
+<title>Self Improvement Tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f2f2;font-family:Arial,sans-serif;color:#111}
+.app{max-width:520px;margin:auto;padding:14px 12px 30px}.top{background:#111;color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+h1{font-size:21px;margin:0 0 4px}.muted{color:#aaa;font-size:12px}.goal{background:#fff;border-radius:14px;padding:13px;margin-bottom:12px}
+.goal textarea{width:100%;border:1px solid #ddd;border-radius:10px;padding:10px;font-size:14px;resize:vertical}
+.score{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.score b{font-size:28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{background:#fff;border-radius:12px;padding:11px;border:1px solid #e2e2e2}
+.card label{display:block;font-size:11px;font-weight:bold;margin-bottom:7px}.card input{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.check{display:flex;align-items:center;gap:8px}.check input{width:21px;height:21px}
+button{border:0;border-radius:10px;padding:11px 14px;background:#111;color:#fff;font-weight:bold;width:100%;margin-top:10px}
+.days{display:flex;gap:6px;overflow:auto;margin:12px 0}.day{min-width:45px;padding:8px 5px;border-radius:9px;background:#ddd;border:0;font-size:11px}.day.active{background:#111;color:#fff}.bar{height:9px;background:#ddd;border-radius:10px;overflow:hidden}.fill{height:100%;background:#111;width:0}
+.small{font-size:11px;color:#666;margin-top:7px}.danger{background:#fff0f0;color:#900}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top"><h1>SELF IMPROVEMENT</h1><div class="muted">30-Day Tracker • Daily Focus</div></div>
+ <div class="goal"><b>MY 30-DAY GOAL</b><textarea id="goal" rows="3" placeholder="Write your main goal here..."></textarea>
+   <div class="score"><span>Today's Score</span><b id="score">0%</b></div><div class="bar"><div class="fill" id="fill"></div></div>
+ </div>
+ <div class="days" id="days"></div>
+ <div class="grid">
+  <div class="card"><label>5 AM WAKE UP</label><div class="check"><input id="wake" type="checkbox"><span>Done</span></div></div>
+  <div class="card"><label>WEIGHT (KG)</label><input id="weight" type="number" step="0.1" placeholder="e.g. 72.5"></div>
+  <div class="card"><label>STEPS / 15,000</label><input id="steps" type="number" placeholder="15000"></div>
+  <div class="card"><label>PULL-UPS / 20</label><input id="pull" type="number" placeholder="20"></div>
+  <div class="card"><label>HOLD / 60 SEC</label><input id="hold" type="number" placeholder="60"></div>
+  <div class="card"><label>PUSH-UPS / 50</label><input id="push" type="number" placeholder="50"></div>
+  <div class="card"><label>READ / 5 PAGES</label><input id="read" type="number" placeholder="5"></div>
+  <div class="card"><label>SHADOW / 30 MIN</label><input id="shadow" type="number" placeholder="30"></div>
+  <div class="card"><label>MEMORIZE 1 PARA</label><div class="check"><input id="memorized" type="checkbox"><span>Done</span></div></div>
+  <div class="card"><label>WRITE 1 PARA</label><div class="check"><input id="writing" type="checkbox"><span>Done</span></div></div>
+  <div class="card" style="grid-column:1/-1"><label>GEMINI / IELTS TOPIC</label><input id="topic" type="text" placeholder="Today's topic"></div>
+ </div>
+ <button id="save">SAVE TODAY</button>
+ <button id="reset" class="danger">Reset selected day</button>
+ <div class="small">Data is saved locally on this phone/browser.</div>
+</div>
+<script>
+const fields=['wake','weight','steps','pull','hold','push','read','shadow','memorized','writing','topic'];
+const start=new Date(2026,7,15); let selected=0;
+const key=i=>'sit30_'+i;
+function dateLabel(i){let d=new Date(start);d.setDate(d.getDate()+i);return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});}
+function load(i){let x=JSON.parse(localStorage.getItem(key(i))||'{}'); fields.forEach(f=>{let e=document.getElementById(f);if(e.type==='checkbox')e.checked=!!x[f];else e.value=x[f]??''}); calc();}
+function save(i=selected){let x={};fields.forEach(f=>{let e=document.getElementById(f);x[f]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(key(i),JSON.stringify(x));calc();}
+function calc(){let done=0,n=0; const ck=f=>{n++;done+=document.getElementById(f).checked?1:0}; const pct=(f,t)=>{n++;done+=Math.min(1,(Number(document.getElementById(f).value)||0)/t)};ck('wake');pct('steps',15000);pct('pull',20);pct('hold',60);pct('push',50);pct('read',5);ck('memorized');ck('writing');pct('shadow',30);ck('topic');let s=Math.round(done/n*100);score.textContent=s+'%';fill.style.width=s+'%'}
+function renderDays(){days.innerHTML='';for(let i=0;i<30;i++){let b=document.createElement('button');b.className='day'+(i===selected?' active':'');b.textContent='D'+(i+1)+'\\n'+dateLabel(i);b.onclick=()=>{save();selected=i;renderDays();load(i)};days.appendChild(b)}}
+goal.value=localStorage.getItem('sit_goal')||'';goal.oninput=()=>localStorage.setItem('sit_goal',goal.value);
+save.onclick=()=>save();reset.onclick=()=>{localStorage.removeItem(key(selected));load(selected)};
+renderDays();load(0);
+</script>
+</body></html>
